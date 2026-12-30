@@ -1,36 +1,24 @@
-name: Build RetroMobile Hub APK
+steps:
+  # 1. Baixa o código do repositório
+  - name: Checkout code
+    uses: actions/checkout@v4
 
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
+  # 2. Configura o Java 17 (atualizado para v5)
+  - name: Set up JDK 17
+    uses: actions/setup-java@v5
+    with:
+      java-version: '17'
+      distribution: 'temurin'
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+  # 3. Configura o Android SDK (CORRIGIDO: apenas platform-tools)
+  - name: Setup Android SDK
+    uses: android-actions/setup-android@v3
+    with:
+      packages: platform-tools
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+  # 4. Dá permissão de execução ao Gradle e faz o build
+  - name: Grant execute permission for gradlew
+    run: chmod +x gradlew
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-  
-    
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew || true
-
-      - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: RetroMobileHub-APK
-          path: app/build/outputs/apk/debug/*.apk
+  - name: Build with Gradle
+    run: ./gradlew assembleDebug
